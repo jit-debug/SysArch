@@ -30,9 +30,7 @@ if (empty($data->action)) {
 
 $action = trim($data->action);
 
-// ==========================================================
-// ACTION 1: REQUEST OTP (STEP 1) - Generates a Random Code
-// ==========================================================
+
 if ($action === 'request_otp') {
     if (empty($data->email)) {
         echo json_encode(["status" => "error", "message" => "Please enter your registered email address."]);
@@ -48,7 +46,7 @@ if ($action === 'request_otp') {
         $stmt->execute();
         
         if ($stmt->rowCount() > 0) {
-            // Generates a secure, random 6-digit number between 100000 and 999999
+            
             $otp_code = (string)rand(100000, 999999); 
             
             $update_query = "UPDATE users SET verification_code = :code WHERE email = :email";
@@ -69,11 +67,10 @@ if ($action === 'request_otp') {
     }
 }
 
-// ==========================================================
-// ACTION 2: VERIFY OTP (STEP 2) - Forgiving Property Validation
-// ==========================================================
+
+
 else if ($action === 'verify_otp') {
-    // Read both common naming configurations ('otp' or 'code') to handle frontend naming discrepancies safely
+    
     $email = !empty($data->email) ? trim($data->email) : '';
     $otp = !empty($data->otp) ? trim($data->otp) : (!empty($data->code) ? trim($data->code) : '');
 
@@ -105,9 +102,7 @@ else if ($action === 'verify_otp') {
     }
 }
 
-// ==========================================================
-// ACTION 3: RESET PASSWORD (STEP 3)
-// ==========================================================
+
 else if ($action === 'reset_password') {
     if (empty($data->email) || empty($data->password)) {
         echo json_encode(["status" => "error", "message" => "Missing email data or new password values."]);

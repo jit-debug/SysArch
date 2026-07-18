@@ -20,7 +20,7 @@ try {
 
     $data = json_decode(file_get_contents("php://input"));
 
-    // Removed strict tracking constraint check on address since it's not present in the frontend UI profile panel layout
+    
     if (
         empty($data->studentId) || 
         empty($data->lastName) || 
@@ -28,13 +28,13 @@ try {
         empty($data->yearLevel) || 
         empty($data->contactNumber) || 
         empty($data->email) ||
-        empty($data->password) // Check for incoming password from form
+        empty($data->password) 
     ) {
         echo json_encode(["status" => "error", "message" => "All required fields must be completed."]);
         exit;
     }
 
-    // Sanitize values safely
+    
     $studentId     = trim($data->studentId);
     $lastName      = trim($data->lastName);
     $middleName    = !empty($data->middleName) ? trim($data->middleName) : 'N/A';
@@ -45,10 +45,10 @@ try {
     $address       = !empty($data->address) ? trim($data->address) : 'N/A';
     $role          = 'student'; 
 
-    // Securely BCrypt hash the password selected by the student in the form view component tracking item
+   
     $hashed_password = password_hash(trim($data->password), PASSWORD_BCRYPT);
 
-    // 1. Verify if the account or email address is already registered using the correct column structures
+    
     $check_stmt = $conn->prepare("SELECT id FROM users WHERE email = :email OR student_id = :studentId LIMIT 1");
     $check_stmt->execute([':email' => $email, ':studentId' => $studentId]);
     
@@ -57,7 +57,7 @@ try {
         exit;
     }
 
-    // 2. Process database insert aligning cleanly with your actual table column schemas
+    
     $insert_query = "INSERT INTO users (
         student_id, first_name, middle_name, last_name, year_level, 
         contact_number, email, address, password, role, failed_attempts, is_locked

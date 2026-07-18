@@ -6,7 +6,7 @@ header("Content-Type: application/json; charset=UTF-8");
 $host = "localhost:3307"; 
 $username = "root";
 $password = "";
-$db_name = "campuswell_db"; // Updated to your exact database name
+$db_name = "campuswell_db";
 
 try {
     $pdo = new PDO("mysql:host=$host;charset=utf8mb4", $username, $password);
@@ -17,7 +17,7 @@ try {
 
     $pdo->exec("DROP TABLE IF EXISTS users;");
 
-    // Rebuild table schema with distinct registration form fields
+    
     $tableSql = "CREATE TABLE users (
         id INT AUTO_INCREMENT PRIMARY KEY,
         student_id VARCHAR(50) NOT NULL UNIQUE,

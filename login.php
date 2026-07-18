@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
 }
 
-// 👈 Synchronize timezone to prevent lock logic mismatches
+
 date_default_timezone_set('Asia/Manila'); 
 
 $host = "localhost:3307"; 
@@ -43,7 +43,7 @@ if (!empty($data->email) && !empty($data->password)) {
             $userId = $user['id'];
             $now = date('Y-m-d H:i:s');
 
-            // 1. Check if the account state is currently flagged as locked
+            
             if ($user['is_locked'] == 1) {
                 if ($user['lockout_until'] !== null && $now < $user['lockout_until']) {
                     $timeLeft = strtotime($user['lockout_until']) - strtotime($now);
@@ -54,18 +54,18 @@ if (!empty($data->email) && !empty($data->password)) {
                     ]);
                     exit;
                 } else {
-                    // Lockout expired; clean flags up
+                    
                     $resetLock = $conn->prepare("UPDATE users SET is_locked = 0, failed_attempts = 0, lockout_until = NULL WHERE id = :id");
                     $resetLock->bindParam(":id", $userId);
                     $resetLock->execute();
                     $user['failed_attempts'] = 0;
-                    $user['is_locked'] = 0; // Ensure local flag clears too
+                    $user['is_locked'] = 0; 
                 }
             }
             
-            // 2. Password verification
+          
             if (password_verify($password, $user['password'])) {
-                // Success: clear lockouts and tracked mistakes
+                
                 $clearQuery = "UPDATE users SET failed_attempts = 0, is_locked = 0, lockout_until = NULL WHERE id = :id";
                 $clearStmt = $conn->prepare($clearQuery);
                 $clearStmt->bindParam(":id", $userId);
@@ -79,7 +79,7 @@ if (!empty($data->email) && !empty($data->password)) {
                     ]
                 ]);
             } else {
-                // Failure calculation
+              
                 $newAttempts = $user['failed_attempts'] + 1;
                 
                 if ($newAttempts >= 5) {
